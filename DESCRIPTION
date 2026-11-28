@@ -38,11 +38,14 @@ Imports:
     gt,
     gtsummary,
     jmvcore (>= 0.8.5),
+    officer,
     parameters,
     R6,
     rlang,
     smd,
-    survival
+    survival,
+    xml2,
+    zip
 Suggests:
     testthat (>= 3.3.0),
     withr
