@@ -69,7 +69,7 @@ tblSummary(
   ciContDefault = "t.test",
   ciContSpecific = NULL,
   ciDigitsCont = "auto",
-  ciCatDefault = "wilson",
+  ciCatDefault = "wilson.no.correct",
   ciCatSpecific = NULL,
   ciDigitsCat = "auto",
   openDocx = FALSE

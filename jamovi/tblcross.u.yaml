@@ -64,6 +64,11 @@ children:
             format: string
             width: large
             enable: (!(missing:no))
+            suggestedValues:
+              - Unknown
+              - Missing
+              - NA
+              - Not reported
   - type: CollapseBox
     label: P-value
     collapsed: true
@@ -85,6 +90,10 @@ children:
             name: boldPvalueThreshold
             format: number
             enable: (addPvalue && boldPvalue)
+            suggestedValues:
+              - 0.05
+              - 0.01
+              - 0.001
       - type: CheckBox
         name: sourceNote
         enable: (addPvalue)

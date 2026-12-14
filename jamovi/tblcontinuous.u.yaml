@@ -119,6 +119,10 @@ children:
             name: boldPvalueThreshold
             format: number
             enable: (addPvalue && boldPvalue)
+            suggestedValues:
+              - 0.05
+              - 0.01
+              - 0.001
       - type: LayoutBox
         margin: none
         children:
@@ -165,6 +169,11 @@ children:
             name: boldQThreshold
             format: number
             enable: (addPvalue && addQ && boldQ)
+            suggestedValues:
+              - 0.1
+              - 0.05
+              - 0.01
+              - 0.001
   - type: CollapseBox
     label: Appearance
     collapsed: true

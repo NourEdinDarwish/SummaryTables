@@ -100,7 +100,7 @@ The module automatically selects appropriate statistical tests based on your dat
 
 !!! info "Grouping Variable in the Continuous Table"
 
-    If you add a **Grouping Variable** in the **Continuous Table**, the module automatically calculates p-values using a two-way ANOVA. In this specific configuration, no other statistical tests can be applied.
+    If you add a **Grouping Variable** in the **Continuous Table**, the module automatically calculates an overall two-way ANOVA p-value (without an interaction term), testing whether the **Categorical Variable**, the **Grouping Variable**, or both are associated with the **Continuous Variable**. In this specific configuration, no other statistical tests can be applied.
 
 #### Categorical Variables
 

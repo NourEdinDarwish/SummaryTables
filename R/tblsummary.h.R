@@ -69,7 +69,7 @@ tblSummaryOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
             ciContDefault = "t.test",
             ciContSpecific = NULL,
             ciDigitsCont = "auto",
-            ciCatDefault = "wilson",
+            ciCatDefault = "wilson.no.correct",
             ciCatSpecific = NULL,
             ciDigitsCat = "auto",
             openDocx = FALSE, ...) {
@@ -577,8 +577,7 @@ tblSummaryOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                     "bonferroni",
                     "holm",
                     "hochberg",
-                    "hommel",
-                    "none"),
+                    "hommel"),
                 default="BH")
             private$..boldQ <- jmvcore::OptionBool$new(
                 "boldQ",
@@ -647,14 +646,14 @@ tblSummaryOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 "ciCatDefault",
                 ciCatDefault,
                 options=list(
-                    "wilson",
                     "wilson.no.correct",
+                    "wilson",
                     "exact",
-                    "wald",
-                    "wald.no.correct",
                     "agresti.coull",
-                    "jeffreys"),
-                default="wilson")
+                    "jeffreys",
+                    "wald.no.correct",
+                    "wald"),
+                default="wilson.no.correct")
             private$..ciCatSpecific <- jmvcore::OptionArray$new(
                 "ciCatSpecific",
                 ciCatSpecific,
@@ -671,13 +670,13 @@ tblSummaryOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                             NULL,
                             options=list(
                                 "useDefault",
-                                "wilson",
                                 "wilson.no.correct",
+                                "wilson",
                                 "exact",
-                                "wald",
-                                "wald.no.correct",
                                 "agresti.coull",
-                                "jeffreys"),
+                                "jeffreys",
+                                "wald.no.correct",
+                                "wald"),
                             default="useDefault"))))
             private$..ciDigitsCat <- jmvcore::OptionList$new(
                 "ciDigitsCat",
@@ -1099,7 +1098,7 @@ tblSummary <- function(
     ciContDefault = "t.test",
     ciContSpecific = NULL,
     ciDigitsCont = "auto",
-    ciCatDefault = "wilson",
+    ciCatDefault = "wilson.no.correct",
     ciCatSpecific = NULL,
     ciDigitsCat = "auto",
     openDocx = FALSE) {

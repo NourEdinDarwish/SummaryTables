@@ -312,8 +312,6 @@ options:
         name: hochberg
       - title: Hommel
         name: hommel
-      - title: None
-        name: none
     default: BH
 
   - name: boldQ

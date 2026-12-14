@@ -241,8 +241,7 @@ tblUniRegLinearOptions <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6C
                     "bonferroni",
                     "holm",
                     "hochberg",
-                    "hommel",
-                    "none"),
+                    "hommel"),
                 default="BH")
             private$..boldQ <- jmvcore::OptionBool$new(
                 "boldQ",

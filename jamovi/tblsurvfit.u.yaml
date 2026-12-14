@@ -55,6 +55,12 @@ children:
                     format: string
                     width: large
                     enable: (statistic:times)
+                    suggestedValues:
+                      - "12"
+                      - "12, 24"
+                      - "12, 24, 60"
+                      - "1, 3, 5"
+                      - "30, 90, 365"
                     cell:
                       row: 0
                       column: 0
@@ -63,6 +69,11 @@ children:
                     format: string
                     width: large
                     enable: (statistic:times)
+                    suggestedValues:
+                      - "-Day"
+                      - "-Week"
+                      - "-Month"
+                      - "-Year"
                     cell:
                       row: 0
                       column: 1
@@ -86,6 +97,10 @@ children:
                 name: confLevel
                 suffix: "%"
                 format: number
+                suggestedValues:
+                  - 90
+                  - 95
+                  - 99
           - type: CheckBox
             name: addN
           - type: CheckBox
@@ -117,6 +132,10 @@ children:
               ({return (ui['strata'].value() || []).length > 0 &&
               ui['addPvalue'].value() &&
               ui['boldPvalue'].value();})
+            suggestedValues:
+              - 0.05
+              - 0.01
+              - 0.001
       - type: LayoutBox
         margin: none
         children:
@@ -178,6 +197,11 @@ children:
               ui['addPvalue'].value() &&
               ui['addQ'].value() &&
               ui['boldQ'].value();})
+            suggestedValues:
+              - 0.1
+              - 0.05
+              - 0.01
+              - 0.001
 
   - type: CollapseBox
     label: Appearance

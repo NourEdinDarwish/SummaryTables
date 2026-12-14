@@ -71,6 +71,10 @@ children:
                             suffix: "%"
                             format: number
                             enable: (confInt && !(journal:qjecon))
+                            suggestedValues:
+                              - 90
+                              - 95
+                              - 99
                       - type: CheckBox
                         name: ciMerge
                         enable: (confInt && !(journal:jama) && !(journal:qjecon))
@@ -108,6 +112,10 @@ children:
                         name: boldPvalueThreshold
                         format: number
                         enable: (boldPvalue && !(journal:qjecon))
+                        suggestedValues:
+                          - 0.05
+                          - 0.01
+                          - 0.001
                   - type: CheckBox
                     name: globalP
                     enable: (!addStars && !(journal:qjecon))
@@ -147,6 +155,11 @@ children:
             name: boldQThreshold
             format: number
             enable: (addQ && boldQ)
+            suggestedValues:
+              - 0.1
+              - 0.05
+              - 0.01
+              - 0.001
 
   - type: CollapseBox
     label: Appearance

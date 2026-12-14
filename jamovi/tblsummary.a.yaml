@@ -693,8 +693,6 @@ options:
         name: hochberg
       - title: Hommel
         name: hommel
-      - title: None
-        name: none
     default: BH
 
   - name: boldQ
@@ -783,21 +781,21 @@ options:
     title: Default method
     type: List
     options:
-      - title: Wilson (continuity correction)
-        name: wilson
       - title: Wilson
         name: wilson.no.correct
+      - title: Wilson (continuity correction)
+        name: wilson
       - title: Exact (Clopper-Pearson)
         name: exact
-      - title: Wald (continuity correction)
-        name: wald
-      - title: Wald
-        name: wald.no.correct
       - title: Agresti-Coull
         name: agresti.coull
       - title: Jeffreys
         name: jeffreys
-    default: wilson
+      - title: Wald
+        name: wald.no.correct
+      - title: Wald (continuity correction)
+        name: wald
+    default: wilson.no.correct
 
   - name: ciCatSpecific
     title: Specific methods
@@ -814,20 +812,20 @@ options:
           options:
             - title: Same as default
               name: useDefault
-            - title: Wilson (continuity correction)
-              name: wilson
             - title: Wilson
               name: wilson.no.correct
+            - title: Wilson (continuity correction)
+              name: wilson
             - title: Exact (Clopper-Pearson)
               name: exact
-            - title: Wald (continuity correction)
-              name: wald
-            - title: Wald
-              name: wald.no.correct
             - title: Agresti-Coull
               name: agresti.coull
             - title: Jeffreys
               name: jeffreys
+            - title: Wald
+              name: wald.no.correct
+            - title: Wald (continuity correction)
+              name: wald
           default: useDefault
 
   - name: ciDigitsCat

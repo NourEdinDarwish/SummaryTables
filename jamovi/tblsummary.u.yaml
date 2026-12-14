@@ -61,6 +61,11 @@ children:
             format: string
             width: large
             enable: (!(missing:no))
+            suggestedValues:
+              - Unknown
+              - Missing
+              - NA
+              - Not reported
           - type: ComboBox
             name: missingStat
             enable: (!(missing:no))
@@ -185,6 +190,10 @@ children:
                 suffix: "%"
                 format: number
                 enable: (addCi)
+                suggestedValues:
+                  - 90
+                  - 95
+                  - 99
           - type: CheckBox
             name: ciMerge
             enable: (addCi)
@@ -269,6 +278,10 @@ children:
                 suffix: "%"
                 format: number
                 enable: ({return !!ui['groupVar'].value() && ui['addDifference'].value();})
+                suggestedValues:
+                  - 90
+                  - 95
+                  - 99
           - type: CheckBox
             name: diffCiMerge
             enable: ({return !!ui['groupVar'].value() && ui['addDifference'].value() && ui['journal'].value() !== 'jama';})
@@ -286,6 +299,10 @@ children:
                 name: boldDiffPvalueThreshold
                 format: number
                 enable: ({return !!ui['groupVar'].value() && ui['addDifference'].value() && ui['boldDiffPvalue'].value();})
+                suggestedValues:
+                  - 0.05
+                  - 0.01
+                  - 0.001
           - type: CheckBox
             name: separateDiffPFootnotes
             enable: ({return !!ui['groupVar'].value() && ui['addDifference'].value();})
@@ -389,6 +406,10 @@ children:
                 name: boldPvalueThreshold
                 format: number
                 enable: ({return !!ui['groupVar'].value() && ui['addPvalue'].value() && ui['boldPvalue'].value();})
+                suggestedValues:
+                  - 0.05
+                  - 0.01
+                  - 0.001
           - type: CheckBox
             name: separatePvalueFootnotes
             enable: ({return !!ui['groupVar'].value() && ui['addPvalue'].value();})
@@ -467,6 +488,11 @@ children:
             name: boldQThreshold
             format: number
             enable: ({return !!ui['groupVar'].value() && (ui['addPvalue'].value() || ui['addDifference'].value()) && ui['addQ'].value() && ui['boldQ'].value();})
+            suggestedValues:
+              - 0.1
+              - 0.05
+              - 0.01
+              - 0.001
   - type: CollapseBox
     label: Appearance
     collapsed: true
