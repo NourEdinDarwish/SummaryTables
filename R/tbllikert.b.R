@@ -44,7 +44,7 @@ tblLikertClass <- R6::R6Class(
       data <- self$data
 
       # Coerce all selected variables to factor
-      data[vars] <- lapply(data[vars], as.factor)
+      data[vars] <- lapply(data[vars], asFactor)
 
       # Unify factor levels across all variables (first variable = reference)
       data[vars] <- forcats::fct_unify(data[vars])

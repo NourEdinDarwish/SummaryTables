@@ -81,7 +81,7 @@ tblUniRegCoxClass <- R6::R6Class(
 
           data[[elapsed]] <- jmvcore::toNumeric(data[[elapsed]])
           data[covs] <- lapply(data[covs], jmvcore::toNumeric)
-          data[factors] <- lapply(data[factors], as.factor)
+          data[factors] <- lapply(data[factors], asFactor)
 
           # Encode data to B64
           data <- encodeB64(data)

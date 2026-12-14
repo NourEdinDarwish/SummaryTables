@@ -211,6 +211,41 @@ describe("Summary Table", {
     expectSnapshotHtml(result, "ci-overall.html")
   })
 
+  it("computes confidence intervals for ordered categorical variables", {
+    unorderedData <- gtsummary::trial
+    unorderedData$grade <- factor(
+      unorderedData$grade,
+      levels = c("I", "II", "III", "IV"),
+      ordered = FALSE
+    )
+
+    orderedData <- unorderedData
+    orderedData$grade <- ordered(
+      orderedData$grade,
+      levels = c("I", "II", "III", "IV")
+    )
+
+    unorderedResult <- tblSummary(
+      data = unorderedData,
+      varsCat = "grade",
+      groupVar = "trt",
+      addCi = TRUE
+    )
+    orderedResult <- tblSummary(
+      data = orderedData,
+      varsCat = "grade",
+      groupVar = "trt",
+      addCi = TRUE
+    )
+
+    expect_identical(
+      normalizeSnapshotHtml(orderedResult$tbl$content),
+      normalizeSnapshotHtml(unorderedResult$tbl$content)
+    )
+    # Unused level "IV" must remain in the table rather than being dropped.
+    expect_match(orderedResult$tbl$content, "IV", fixed = TRUE)
+  })
+
   it("shows the overall column with JAMA's Median (IQR) label", {
     result <- tblSummary(
       data = gtsummary::trial,

@@ -54,7 +54,7 @@ tblRegLogisticClass <- R6::R6Class(
 
           # Data prep ----------------------------------------------------------
           data <- self$data
-          data[[dep]] <- as.factor(data[[dep]])
+          data[[dep]] <- asFactor(data[[dep]])
 
           if (length(levels(data[[dep]])) != 2) {
             jmvcore::reject(
@@ -73,7 +73,7 @@ tblRegLogisticClass <- R6::R6Class(
           )
           data[self$options$factors] <- lapply(
             data[self$options$factors],
-            as.factor
+            asFactor
           )
 
           validateFactorPolynomials(data, terms)

@@ -58,6 +58,48 @@ describe("Multivariable Linear Regression", {
     expectSnapshotHtml(result, "polynomial-labels.html")
   })
 
+  it("treats ordered factors the same as unordered factors", {
+    unorderedData <- gtsummary::trial
+    unorderedData$`Age Group` <- factor(
+      unorderedData$grade,
+      levels = c("I", "II", "III"),
+      ordered = FALSE
+    )
+
+    orderedData <- unorderedData
+    orderedData$`Age Group` <- ordered(
+      orderedData$`Age Group`,
+      levels = c("I", "II", "III")
+    )
+
+    unorderedResult <- tblRegLinear(
+      data = unorderedData,
+      dep = "marker",
+      covs = "age",
+      factors = "Age Group",
+      modelTerms = list("age", "Age Group")
+    )
+    orderedResult <- tblRegLinear(
+      data = orderedData,
+      dep = "marker",
+      covs = "age",
+      factors = "Age Group",
+      modelTerms = list("age", "Age Group")
+    )
+
+    expect_identical(
+      normalizeSnapshotHtml(orderedResult$tbl$content),
+      normalizeSnapshotHtml(unorderedResult$tbl$content)
+    )
+    # Ordered factors trigger R's contr.poly contrasts, causing gtsummary to
+    # display raw B64 term names (e.g. X...L) instead of factor levels.
+    expect_no_match(
+      orderedResult$tbl$content,
+      jmvcore::toB64("Age Group"),
+      fixed = TRUE
+    )
+  })
+
   it("rejects polynomials on factors and preserves their names in the error", {
     data <- gtsummary::trial
     # Braces should survive error-message interpolation.

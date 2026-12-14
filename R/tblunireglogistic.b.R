@@ -56,7 +56,7 @@ tblUniRegLogisticClass <- R6::R6Class(
 
           # Data prep ----------------------------------------------------------
           data <- self$data
-          data[[dep]] <- as.factor(data[[dep]])
+          data[[dep]] <- asFactor(data[[dep]])
 
           if (length(levels(data[[dep]])) != 2) {
             jmvcore::reject(
@@ -70,7 +70,7 @@ tblUniRegLogisticClass <- R6::R6Class(
           }
 
           data[covs] <- lapply(data[covs], jmvcore::toNumeric)
-          data[factors] <- lapply(data[factors], as.factor)
+          data[factors] <- lapply(data[factors], asFactor)
 
           # Encode data to B64
           data <- encodeB64(data)

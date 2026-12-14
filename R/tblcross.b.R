@@ -44,8 +44,8 @@ tblCrossClass <- R6::R6Class(
 
       # Data prep -----------------------------------------------------------
       data <- self$data
-      data[[row]] <- as.factor(data[[row]])
-      data[[col]] <- as.factor(data[[col]])
+      data[[row]] <- asFactor(data[[row]])
+      data[[col]] <- asFactor(data[[col]])
 
       # Build statistic string ----------------------------------------------
       statisticArgument <- switch(

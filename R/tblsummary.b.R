@@ -70,11 +70,11 @@ tblSummaryClass <- R6::R6Class(
       }
 
       if (hasCat) {
-        data[varsCat] <- lapply(data[varsCat], as.factor)
+        data[varsCat] <- lapply(data[varsCat], asFactor)
       }
 
       if (hasGroupVar) {
-        data[[groupVar]] <- as.factor(data[[groupVar]])
+        data[[groupVar]] <- asFactor(data[[groupVar]])
       }
 
       data <- sortByFreq(

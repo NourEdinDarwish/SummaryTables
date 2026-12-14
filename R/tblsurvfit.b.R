@@ -65,7 +65,7 @@ tblSurvfitClass <- R6::R6Class(
           }
 
           data[[elapsed]] <- jmvcore::toNumeric(data[[elapsed]])
-          data[strata] <- lapply(data[strata], as.factor)
+          data[strata] <- lapply(data[strata], asFactor)
 
           # Encode data to B64
           data <- encodeB64(data)

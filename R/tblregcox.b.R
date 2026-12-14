@@ -76,7 +76,7 @@ tblRegCoxClass <- R6::R6Class(
           )
           data[self$options$factors] <- lapply(
             data[self$options$factors],
-            as.factor
+            asFactor
           )
 
           validateFactorPolynomials(data, terms)

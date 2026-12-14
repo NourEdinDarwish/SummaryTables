@@ -1,3 +1,32 @@
+# asFactor ------------------------------------------------------------------
+
+#' Coerce a vector to an unordered factor
+#'
+#' Converts `x` to a factor via `as.factor()` and strips only the `"ordered"`
+#' S3 class. Jamovi supplies ordinal variables as `c("ordered", "factor")`,
+#' which `as.factor()` leaves unchanged. Keeping `"ordered"` causes R's
+#' regression functions (`lm`, `glm`, `coxph`) to fit orthogonal polynomial
+#' contrasts (`contr.poly`) — producing unexpected coefficients and leaking
+#' Base64 column names in `gtsummary` tables — and causes
+#' `gtsummary::add_ci()` (`cardx`) to error when comparing `ordered` against
+#' `factor`.
+#'
+#' Removing `"ordered"` with `setdiff()` instead of calling
+#' `factor(..., ordered = FALSE)` preserves custom level order, unused factor
+#' levels (e.g. `0 (0%)` rows in descriptive/Likert tables), and any additional
+#' S3 classes.
+#'
+#' @param x A vector or factor to coerce
+#' @return An unordered factor with original levels and non-ordered classes
+#'   preserved
+#' @noRd
+asFactor <- function(x) {
+  x <- as.factor(x)
+  class(x) <- setdiff(class(x), "ordered")
+  x
+}
+
+
 # sortByFreq ----------------------------------------------------------------
 
 #' Sort categorical factor levels by frequency

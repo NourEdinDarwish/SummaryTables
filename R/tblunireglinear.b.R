@@ -58,7 +58,7 @@ tblUniRegLinearClass <- R6::R6Class(
           data <- self$data
           data[[dep]] <- jmvcore::toNumeric(data[[dep]])
           data[covs] <- lapply(data[covs], jmvcore::toNumeric)
-          data[factors] <- lapply(data[factors], as.factor)
+          data[factors] <- lapply(data[factors], asFactor)
 
           # Encode data to B64
           data <- encodeB64(data)
