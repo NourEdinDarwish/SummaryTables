@@ -81,6 +81,15 @@ tblCrossClass <- R6::R6Class(
         list(p = as.numeric(self$options$digits))
       }
 
+      # Build missing text argument -----------------------------------------
+      # Translate default "Unknown" to match tbl_summary() since tbl_cross()
+      # does not translate missing_text ("Total" has no translation)
+      missingText <- if (self$options$missingText == "Unknown") {
+        gtsummary:::translate_string("Unknown")
+      } else {
+        self$options$missingText
+      }
+
       # Core table ----------------------------------------------------------
       table <- runSafe(
         gtsummary::tbl_cross(
@@ -92,7 +101,7 @@ tblCrossClass <- R6::R6Class(
           margin = marginArgument,
           margin_text = self$options$marginText,
           missing = self$options$missing,
-          missing_text = self$options$missingText,
+          missing_text = missingText,
           digits = digitsArgument
         ),
         collector

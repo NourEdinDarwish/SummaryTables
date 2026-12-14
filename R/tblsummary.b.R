@@ -102,6 +102,13 @@ tblSummaryClass <- R6::R6Class(
 
       digitsArguments <- buildDigitsArgs(options = self$options)
 
+      # Passing "Unknown" directly bypasses gtsummary's built-in translation
+      missingText <- if (self$options$missingText == "Unknown") {
+        gtsummary:::translate_string("Unknown")
+      } else {
+        self$options$missingText
+      }
+
       # Core table ----------------------------------------------------------
       table <- runSafe(
         gtsummary::tbl_summary(
@@ -113,7 +120,7 @@ tblSummaryClass <- R6::R6Class(
           statistic = statisticArguments,
           digits = digitsArguments,
           missing = self$options$missing,
-          missing_text = self$options$missingText,
+          missing_text = missingText,
           missing_stat = switch(
             self$options$missingStat,
             n = "{N_miss}",
