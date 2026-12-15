@@ -2,30 +2,38 @@
 
 #' Validate that polynomial terms are not applied to factors
 #'
-#' @param data Data frame containing the variables
-#' @param terms modelTerms list from self$options$modelTerms
-#' @return NULL (stops with an error if validation fails)
+#' Jamovi's Model Builder (`higherOrders: true`) shares a single predictor
+#' supplier for Covariates and Factors, allowing users to create polynomial
+#' terms on a Factor (e.g., `I(factor^2)` or `I(factor^2):cov`). R cannot raise
+#' a factor to a power (`'^' not meaningful for factors`), which turns the
+#' column into `NA`s and causes model fitting to fail with a cryptic error.
+#' Reject such terms up front with a clear user-facing message.
+#'
+#' @param terms modelTerms list from `self$options$modelTerms`
+#' @param factors Character vector of categorical factor names
+#'   (`self$options$factors`)
+#' @return `NULL` invisibly, or stops via `jmvcore::reject()`
 #' @noRd
-validateFactorPolynomials <- function(data, terms) {
-  for (term in terms) {
-    counts <- table(term)
-    polys <- names(counts)[counts > 1]
+validateFactorPolynomials <- function(terms, factors) {
+  if (length(factors) == 0) {
+    return(invisible(NULL))
+  }
 
-    if (length(polys) > 0) {
-      for (polyVar in polys) {
-        if (is.factor(data[[polyVar]])) {
-          jmvcore::reject(
-            paste(
-              "Polynomial terms cannot be applied to Factors.",
-              'Please remove the polynomial term for "{}".'
-            ),
-            code = NULL,
-            polyVar
-          )
-        }
-      }
+  for (term in terms) {
+    factorPolys <- intersect(term[duplicated(term)], factors)
+    if (length(factorPolys) > 0) {
+      jmvcore::reject(
+        paste(
+          "Polynomial terms cannot be applied to Factors.",
+          'Please remove the polynomial term for "{}".'
+        ),
+        code = NULL,
+        factorPolys[1]
+      )
     }
   }
+
+  invisible(NULL)
 }
 
 

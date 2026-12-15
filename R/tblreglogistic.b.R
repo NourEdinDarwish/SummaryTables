@@ -76,7 +76,7 @@ tblRegLogisticClass <- R6::R6Class(
             asFactor
           )
 
-          validateFactorPolynomials(data, terms)
+          validateFactorPolynomials(terms, self$options$factors)
 
           # Encode data to B64
           data <- encodeB64(data)
