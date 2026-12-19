@@ -1,3 +1,13 @@
+## SummaryTables 1.5.1
+
+- Added dropdown suggestions to text boxes for confidence levels, p-value and q-value thresholds, missing-value labels, and Survival Table time points and suffixes.
+- Changed the default categorical confidence interval method in Summary Table from "Wilson (continuity correction)" to "Wilson" (without continuity correction) and reordered the method list.
+- Removed the redundant "None" option from the q-value adjustment method list across analyses.
+- Fixed issues on jamovi Cloud that prevented tables from displaying and exporting to Word.
+- Fixed an issue where ordinal variables caused unexpected contrasts and labels in regression tables, or errors when showing confidence intervals in Summary Table.
+- Fixed a translation issue in Summary Table and Cross Table where the default "Unknown" missing-value label stayed in English when using another language.
+- General bug-fixes and improvements.
+
 ## SummaryTables 1.5.0
 
 - Now supports jamovi 28.4 and later (previously required 28.7).
