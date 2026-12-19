@@ -180,7 +180,7 @@ buildSurvfitHeader <- function(
 #' Add p-values to a tbl_survfit table
 #'
 #' Pipeline step. Calls gtsummary::add_p() on a tbl_survfit using the
-#' test names from add_p.tbl_survfit: "logrank", "tarone", "survdiff",
+#' test names from add_p.tbl_survfit: "logrank", "survdiff",
 #' "petopeto_gehanwilcoxon", "coxph_lrt", "coxph_wald", "coxph_score".
 #'
 #' Option names match gtsummary test names directly — no alias mapping needed.
