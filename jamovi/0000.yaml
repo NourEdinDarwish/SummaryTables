@@ -28,6 +28,8 @@ description: >-
   documentation, tutorials, and support, please visit:</b> <a
   href="https://nouredindarwish.github.io/SummaryTables/"
   target="_blank">nouredindarwish.github.io/SummaryTables</a>
+menuIcons:
+  Summary Tables: icons/summarytables.svg
 analyses:
   - title: Summary Table
     name: tblSummary
