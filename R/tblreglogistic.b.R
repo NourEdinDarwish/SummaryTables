@@ -39,20 +39,18 @@ tblRegLogisticClass <- R6::R6Class(
       # B64 encoding map ----------------------------------------------------
       b64Map <- buildB64Map(names(self$data))
 
-      tryCatch(
-        {
-          # Collector ----------------------------------------------------------
-          collector <- newCollector()
+      # Theme ---------------------------------------------------------------
+      on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
+      applyTheme(
+        journalOption = self$options$journal,
+        languageOption = self$options$language,
+        compactOption = self$options$compact
+      )
 
-          # Theme --------------------------------------------------------------
-          on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
-          applyTheme(
-            journalOption = self$options$journal,
-            languageOption = self$options$language,
-            compactOption = self$options$compact
-          )
-
-          # Data prep ----------------------------------------------------------
+      withNotices(
+        self,
+        decodeB64Conditions(b64Map, {
+          # Data prep -------------------------------------------------------
           data <- self$data
           data[[dep]] <- asFactor(data[[dep]])
 
@@ -82,78 +80,43 @@ tblRegLogisticClass <- R6::R6Class(
           data <- encodeB64(data)
           depB64 <- jmvcore::toB64(dep)
 
-          # Formula and model --------------------------------------------------
+          # Formula and model ---------------------------------------------
           termsB64 <- lapply(terms, jmvcore::toB64)
           formula <- buildFormula(depB64, termsB64)
-          model <- runSafe(
-            stats::glm(formula, data = data, family = stats::binomial),
-            collector
-          )
+          model <- stats::glm(formula, data = data, family = stats::binomial)
 
-          # Regression table ---------------------------------------------------
-          table <- runSafe(
-            buildMultiRegTable(model, self$options, b64Map),
-            collector
-          )
+          # Regression table ----------------------------------------------
+          table <- buildMultiRegTable(model, self$options, b64Map)
 
-          # Pipeline -----------------------------------------------------------
-          table <- pipeAddGlobalP(
-            table,
-            options = self$options,
-            collector = collector
-          )
+          # Pipeline ------------------------------------------------------
+          table <- pipeAddGlobalP(table, options = self$options)
 
-          table <- pipeAddQ(
-            table,
-            hasPvalue = TRUE,
-            options = self$options,
-            collector = collector
-          )
+          table <- pipeAddQ(table, hasPvalue = TRUE, options = self$options)
 
-          table <- pipeAddVif(
-            table,
-            options = self$options,
-            collector = collector
-          )
+          table <- pipeAddVif(table, options = self$options)
 
-          table <- pipeAddNReg(
-            table,
-            options = self$options,
-            collector = collector
-          )
+          table <- pipeAddNReg(table, options = self$options)
 
-          table <- pipeAddNEvent(
-            table,
-            options = self$options,
-            collector = collector
-          )
+          table <- pipeAddNEvent(table, options = self$options)
 
           table <- pipeAddSignificanceStars(
             table,
             options = self$options,
-            collector = collector,
             ratioName = "odds"
           )
 
-          table <- pipeCiMergeReg(
-            table,
-            options = self$options
-          )
+          table <- pipeCiMergeReg(table, options = self$options)
 
-          table <- pipeAddGlance(
-            table,
-            options = self$options,
-            collector = collector
-          )
+          table <- pipeAddGlance(table, options = self$options)
 
-          # Text formatting ----------------------------------------------------
+          # Text formatting -----------------------------------------------
           table <- applyTextFormatting(
             table,
             hasPvalue = TRUE,
             options = self$options
           )
 
-          # Render and export --------------------------------------------------
+          # Render and export ---------------------------------------------
           renderHtml(table, self$results$tbl)
 
           exportDocx(
@@ -161,11 +124,7 @@ tblRegLogisticClass <- R6::R6Class(
             self$options,
             "Multivariable Logistic Regression.docx"
           )
-
-          # Notices ------------------------------------------------------------
-          displayNotices(collector, self$options, self$results, b64Map)
-        },
-        error = function(e) decodeB64Error(e, b64Map)
+        })
       )
     }
   )

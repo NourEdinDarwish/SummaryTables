@@ -284,18 +284,14 @@ pipeOverrideEstimateHeader <- function(table, options) {
 #'
 #' @param table A tbl_regression object
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with global p-values (or unchanged)
 #' @noRd
-pipeAddGlobalP <- function(table, options, collector) {
+pipeAddGlobalP <- function(table, options) {
   if (!options$globalP || options$addStars || options$journal == "qjecon") {
     return(table)
   }
 
-  runSafe(
-    gtsummary::add_global_p(table, keep = options$globalPKeep),
-    collector
-  )
+  gtsummary::add_global_p(table, keep = options$globalPKeep)
 }
 
 
@@ -309,14 +305,13 @@ pipeAddGlobalP <- function(table, options, collector) {
 #'
 #' @param table A tbl_regression object
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with VIF column added (or unchanged)
 #' @noRd
-pipeAddVif <- function(table, options, collector) {
+pipeAddVif <- function(table, options) {
   if (!options$addVif || length(options$modelTerms) < 2) {
     return(table)
   }
-  runSafe(gtsummary::add_vif(table), collector)
+  gtsummary::add_vif(table)
 }
 
 
@@ -329,10 +324,9 @@ pipeAddVif <- function(table, options, collector) {
 #'
 #' @param table A tbl_regression object
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with N column added (or unchanged)
 #' @noRd
-pipeAddNReg <- function(table, options, collector) {
+pipeAddNReg <- function(table, options) {
   if (!options$addN) {
     return(table)
   }
@@ -343,10 +337,7 @@ pipeAddNReg <- function(table, options, collector) {
     options$addNLocation
   }
 
-  runSafe(
-    gtsummary::add_n(table, location = location),
-    collector
-  )
+  gtsummary::add_n(table, location = location)
 }
 
 
@@ -359,10 +350,9 @@ pipeAddNReg <- function(table, options, collector) {
 #'
 #' @param table A tbl_regression object
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with event N column added (or unchanged)
 #' @noRd
-pipeAddNEvent <- function(table, options, collector) {
+pipeAddNEvent <- function(table, options) {
   if (!options$addNEvent) {
     return(table)
   }
@@ -373,10 +363,7 @@ pipeAddNEvent <- function(table, options, collector) {
     options$addNEventLocation
   }
 
-  runSafe(
-    gtsummary::add_nevent(table, location = location),
-    collector
-  )
+  gtsummary::add_nevent(table, location = location)
 }
 
 
@@ -390,7 +377,6 @@ pipeAddNEvent <- function(table, options, collector) {
 #'
 #' @param table A tbl_regression object
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @param ratioName Optional character value: `"odds"` or `"hazard"`.
 #'   Used to warn when exponentiated coefficients are shown with standard
 #'   errors from the unexponentiated model.
@@ -399,7 +385,6 @@ pipeAddNEvent <- function(table, options, collector) {
 pipeAddSignificanceStars <- function(
   table,
   options,
-  collector,
   ratioName = NULL
 ) {
   showsSe <- options$journal == "qjecon" ||
@@ -409,17 +394,14 @@ pipeAddSignificanceStars <- function(
       options$journal != "jama")
 
   if (showsSe && optTrue(options$exponentiate)) {
-    runSafe(
-      warning(
-        paste(
-          "Standard errors (SE) correspond to the unexponentiated",
-          "coefficients, not the displayed",
-          ratioName,
-          "ratios."
-        ),
-        call. = FALSE
+    warning(
+      paste(
+        "Standard errors (SE) correspond to the unexponentiated",
+        "coefficients, not the displayed",
+        ratioName,
+        "ratios."
       ),
-      collector
+      call. = FALSE
     )
   }
 
@@ -431,14 +413,11 @@ pipeAddSignificanceStars <- function(
     return(table)
   }
 
-  runSafe(
-    gtsummary::add_significance_stars(
-      table,
-      hide_ci = !options$starsShowCi,
-      hide_p = !options$starsShowP,
-      hide_se = !options$starsShowSe
-    ),
-    collector
+  gtsummary::add_significance_stars(
+    table,
+    hide_ci = !options$starsShowCi,
+    hide_p = !options$starsShowP,
+    hide_se = !options$starsShowSe
   )
 }
 
@@ -452,10 +431,9 @@ pipeAddSignificanceStars <- function(
 #'
 #' @param table A tbl_regression object
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with model statistics (or unchanged)
 #' @noRd
-pipeAddGlance <- function(table, options, collector) {
+pipeAddGlance <- function(table, options) {
   if (options$modelFit == "none") {
     return(table)
   }
@@ -466,7 +444,7 @@ pipeAddGlance <- function(table, options, collector) {
     gtsummary::add_glance_source_note
   }
 
-  runSafe(glanceFn(table), collector)
+  glanceFn(table)
 }
 
 

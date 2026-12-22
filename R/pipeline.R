@@ -52,7 +52,6 @@ resolveTestAlias <- function(alias) {
 #' @param varsCat Character vector of categorical variable names
 #' @param hasGroupVar Logical: TRUE when a grouping variable is present
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with p-values added (or unchanged)
 #' @noRd
 pipeAddP <- function(
@@ -60,8 +59,7 @@ pipeAddP <- function(
   varsCont,
   varsCat,
   hasGroupVar,
-  options,
-  collector
+  options
 ) {
   if (!options$addPvalue || !hasGroupVar) {
     return(table)
@@ -127,7 +125,7 @@ pipeAddP <- function(
       digits = as.integer(pvDigits)
     )
   }
-  runSafe(do.call(gtsummary::add_p, addPArgs), collector)
+  do.call(gtsummary::add_p, addPArgs)
 }
 
 
@@ -142,18 +140,14 @@ pipeAddP <- function(
 #' @param table A gtsummary table
 #' @param hasPvalue Logical: TRUE when the table has a p.value column
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with q-values added (or unchanged)
 #' @noRd
-pipeAddQ <- function(table, hasPvalue, options, collector) {
+pipeAddQ <- function(table, hasPvalue, options) {
   if (!optTrue(options$addQ) || !hasPvalue) {
     return(table)
   }
 
-  runSafe(
-    gtsummary::add_q(table, method = options$qMethod),
-    collector
-  )
+  gtsummary::add_q(table, method = options$qMethod)
 }
 
 
@@ -169,7 +163,6 @@ pipeAddQ <- function(table, hasPvalue, options, collector) {
 #' @param varsDichot Character vector of dichotomous variable names
 #' @param hasGroupVar Logical: TRUE when a grouping variable is present
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with difference estimates added (or unchanged)
 #' @noRd
 pipeAddDifference <- function(
@@ -177,8 +170,7 @@ pipeAddDifference <- function(
   varsCont,
   varsDichot,
   hasGroupVar,
-  options,
-  collector
+  options
 ) {
   if (!options$addDifference || !hasGroupVar) {
     return(table)
@@ -282,7 +274,7 @@ pipeAddDifference <- function(
     )
   }
 
-  runSafe(do.call(gtsummary::add_difference, addDiffArgs), collector)
+  do.call(gtsummary::add_difference, addDiffArgs)
 }
 
 
@@ -355,7 +347,6 @@ pipeCiMergeDiff <- function(table, hasGroupVar, options) {
 #' @param varsCat Character vector of categorical variable names
 #' @param options Jamovi options object
 #' @param themeStrings Theme strings from getThemeStrings()
-#' @param collector Collector environment from newCollector()
 #' @return The table with confidence intervals added (or unchanged)
 #' @noRd
 pipeAddCi <- function(
@@ -363,8 +354,7 @@ pipeAddCi <- function(
   varsCont,
   varsCat,
   options,
-  themeStrings,
-  collector
+  themeStrings
 ) {
   if (!options$addCi) {
     return(table)
@@ -474,7 +464,7 @@ pipeAddCi <- function(
     args$style_fun <- ciStyleFun
   }
 
-  runSafe(do.call(gtsummary::add_ci, args), collector)
+  do.call(gtsummary::add_ci, args)
 }
 
 
@@ -484,21 +474,17 @@ pipeAddCi <- function(
 #'
 #' @param table A gtsummary table
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with N column added (or unchanged)
 #' @noRd
-pipeAddN <- function(table, options, collector) {
+pipeAddN <- function(table, options) {
   if (!options$addN) {
     return(table)
   }
 
-  runSafe(
-    gtsummary::add_n(
-      table,
-      last = options$addNLast,
-      footnote = options$addNFootnote
-    ),
-    collector
+  gtsummary::add_n(
+    table,
+    last = options$addNLast,
+    footnote = options$addNFootnote
   )
 }
 
@@ -510,19 +496,15 @@ pipeAddN <- function(table, options, collector) {
 #' @param table A gtsummary table
 #' @param hasGroupVar Logical: TRUE when a grouping variable is present
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with overall column added (or unchanged)
 #' @noRd
-pipeAddOverall <- function(table, hasGroupVar, options, collector) {
+pipeAddOverall <- function(table, hasGroupVar, options) {
   if (!options$addOverall || !hasGroupVar) {
     return(table)
   }
 
-  runSafe(
-    gtsummary::add_overall(
-      table,
-      last = options$addOverallLast
-    ),
-    collector
+  gtsummary::add_overall(
+    table,
+    last = options$addOverallLast
   )
 }

@@ -10,10 +10,9 @@
 #' @param table A gtsummary tbl_continuous table
 #' @param hasGroupVar Logical: TRUE when a grouping variable is present
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with p-values added (or unchanged)
 #' @noRd
-pipeAddPCont <- function(table, hasGroupVar, options, collector) {
+pipeAddPCont <- function(table, hasGroupVar, options) {
   if (!options$addPvalue) {
     return(table)
   }
@@ -75,7 +74,7 @@ pipeAddPCont <- function(table, hasGroupVar, options, collector) {
     )
   }
 
-  runSafe(do.call(gtsummary::add_p, addPArgs), collector)
+  do.call(gtsummary::add_p, addPArgs)
 }
 
 

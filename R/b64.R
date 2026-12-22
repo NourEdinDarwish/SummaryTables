@@ -67,19 +67,61 @@ decodeB64 <- function(text, b64Map) {
 }
 
 
-# decodeB64Error ------------------------------------------------------------
+# decodeB64Conditions -------------------------------------------------------
 
-#' Decode B64 tokens in an error and re-signal it
+#' Decode B64 tokens in warnings, messages, and errors
 #'
-#' Intercepts an error condition, replaces any B64-encoded variable names
-#' in its `$message` with the originals, and re-signals via `stop()`.
+#' Warnings and messages are re-signaled after decoding so the notice handlers
+#' in `notices.R` can keep handling them in one place. Package startup messages
+#' are left untouched so `collectNotices()` still filters them out. The original
+#' B64 condition is muffled. Errors are decoded and rethrown so jamovi displays
+#' original variable names.
 #'
-#' @param err An error condition object
 #' @param b64Map Named character vector from `buildB64Map()`
+#' @param expr Expression to evaluate
+#' @return The value of `expr`
 #' @noRd
-decodeB64Error <- function(err, b64Map) {
-  err$message <- decodeB64(err$message, b64Map)
-  stop(err)
+decodeB64Conditions <- function(b64Map, expr) {
+  tryCatch(
+    withCallingHandlers(
+      expr,
+      warning = function(w) {
+        warning(decodeB64(conditionMessage(w), b64Map), call. = FALSE)
+        invokeRestart("muffleWarning")
+      },
+      message = function(m) {
+        # Re-signaling with message() strips the packageStartupMessage class,
+        # which would bypass collectNotices()'s startup-message filter.
+        if (inherits(m, "packageStartupMessage")) {
+          return()
+        }
+        # message() appends a newline by default; set appendLF = FALSE to avoid
+        # adding an extra newline when re-signaling.
+        message(decodeB64(conditionMessage(m), b64Map), appendLF = FALSE)
+        invokeRestart("muffleMessage")
+      }
+    ),
+    error = function(e) {
+      decodedMessage <- decodeB64(conditionMessage(e), b64Map)
+
+      # Base R stop() and jmvcore::reject() produce plain simpleError objects
+      # whose full text lives in e$message; editing e$message in place keeps
+      # extra fields such as jmvcore::reject()'s $code and original e$call.
+      if (inherits(e, "simpleError")) {
+        e$message <- decodedMessage
+        stop(e)
+      }
+
+      # Non-simpleError classes (e.g., rlang/cli errors storing bullet lines in
+      # e$body, or other custom S3 errors with custom conditionMessage()
+      # methods) cannot be safely edited via e$message alone—keeping e$body
+      # would duplicate bullets and leak raw B64 tokens in R and jamovi
+      # Developer Mode. Build a plain simpleError holding the full decoded
+      # conditionMessage() (which jmvcore's extractErrorMessage() reads from
+      # $message) while preserving the original conditionCall(e).
+      stop(simpleError(decodedMessage, call = conditionCall(e)))
+    }
+  )
 }
 
 

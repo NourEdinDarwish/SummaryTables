@@ -63,7 +63,7 @@ describe("Multivariable Logistic Regression", {
       modelTerms = list("age"),
       journal = "qjecon"
     )
-    expect_snapshot(cat(qjeResult[["runWarn"]]$content))
+    expect_snapshot(cat(qjeResult[["noticeWarning"]]$content))
   })
 
   it("rejects non-binary outcomes", {

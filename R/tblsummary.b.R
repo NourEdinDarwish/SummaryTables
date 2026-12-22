@@ -40,9 +40,6 @@ tblSummaryClass <- R6::R6Class(
         return()
       }
 
-      # Collector -----------------------------------------------------------
-      collector <- newCollector()
-
       # Theme ---------------------------------------------------------------
       on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
       applyTheme(
@@ -52,66 +49,66 @@ tblSummaryClass <- R6::R6Class(
       )
       themeStrings <- getThemeStrings(self$options$journal)
 
-      # Data prep -----------------------------------------------------------
-      data <- self$data
+      withNotices(self, {
+        # Data prep ---------------------------------------------------------
+        data <- self$data
 
-      # The UI supplies varOrder. R calls without it list continuous variables
-      # first, then categorical variables, preserving each selection's order.
-      allVars <- self$options$varOrder
-      if (length(allVars) == 0) {
-        allVars <- c(varsCont, varsCat)
-      }
+        # The UI supplies varOrder. R calls without it list continuous variables
+        # first, then categorical variables, preserving each selection's order.
+        allVars <- self$options$varOrder
+        if (length(allVars) == 0) {
+          allVars <- c(varsCont, varsCat)
+        }
 
-      groupVar <- self$options$groupVar
-      hasGroupVar <- !is.null(groupVar)
+        groupVar <- self$options$groupVar
+        hasGroupVar <- !is.null(groupVar)
 
-      if (hasCont) {
-        data[varsCont] <- lapply(data[varsCont], jmvcore::toNumeric)
-      }
+        if (hasCont) {
+          data[varsCont] <- lapply(data[varsCont], jmvcore::toNumeric)
+        }
 
-      if (hasCat) {
-        data[varsCat] <- lapply(data[varsCat], asFactor)
-      }
+        if (hasCat) {
+          data[varsCat] <- lapply(data[varsCat], asFactor)
+        }
 
-      if (hasGroupVar) {
-        data[[groupVar]] <- asFactor(data[[groupVar]])
-      }
+        if (hasGroupVar) {
+          data[[groupVar]] <- asFactor(data[[groupVar]])
+        }
 
-      data <- sortByFreq(
-        data = data,
-        varsCat = varsCat,
-        options = self$options
-      )
+        data <- sortByFreq(
+          data = data,
+          varsCat = varsCat,
+          options = self$options
+        )
 
-      # Build arguments -----------------------------------------------------
-      typeArguments <- buildTypeArgs(
-        data = data,
-        varsCont = varsCont,
-        varsCat = varsCat,
-        groupVar = groupVar,
-        hasGroupVar = hasGroupVar,
-        options = self$options
-      )
+        # Build arguments ---------------------------------------------------
+        typeArguments <- buildTypeArgs(
+          data = data,
+          varsCont = varsCont,
+          varsCat = varsCat,
+          groupVar = groupVar,
+          hasGroupVar = hasGroupVar,
+          options = self$options
+        )
 
-      statisticArguments <- buildStatArgs(
-        varsCont = varsCont,
-        varsCat = varsCat,
-        options = self$options,
-        themeStrings = themeStrings
-      )
+        statisticArguments <- buildStatArgs(
+          varsCont = varsCont,
+          varsCat = varsCat,
+          options = self$options,
+          themeStrings = themeStrings
+        )
 
-      digitsArguments <- buildDigitsArgs(options = self$options)
+        digitsArguments <- buildDigitsArgs(options = self$options)
 
-      # Passing "Unknown" directly bypasses gtsummary's built-in translation
-      missingText <- if (self$options$missingText == "Unknown") {
-        gtsummary:::translate_string("Unknown")
-      } else {
-        self$options$missingText
-      }
+        # Passing "Unknown" directly bypasses gtsummary's built-in translation
+        missingText <- if (self$options$missingText == "Unknown") {
+          gtsummary:::translate_string("Unknown")
+        } else {
+          self$options$missingText
+        }
 
-      # Core table ----------------------------------------------------------
-      table <- runSafe(
-        gtsummary::tbl_summary(
+        # Core table --------------------------------------------------------
+        table <- gtsummary::tbl_summary(
           data = data,
           include = allVars,
           by = groupVar,
@@ -132,93 +129,84 @@ tblSummaryClass <- R6::R6Class(
             percent = paste0("{p_miss}", themeStrings$pctSuffix)
           ),
           percent = if (hasGroupVar) self$options$percent else "column"
-        ),
-        collector
-      )
+        )
 
-      # Overall -------------------------------------------------------------
-      # Run pipeAddOverall() before the IQR label patch, which changes
-      # "Median (Q1 – Q3)" to "Median (IQR)" for journal themes.
-      # Otherwise, gtsummary::add_overall() finds different row labels in the
-      # existing and newly calculated overall tables and stops with an error.
-      # Also run it before pipeAddCi() so the overall column receives CIs.
-      table <- pipeAddOverall(
-        table,
-        hasGroupVar = hasGroupVar,
-        options = self$options,
-        collector = collector
-      )
+        # Overall -----------------------------------------------------------
+        # Run pipeAddOverall() before the IQR label patch, which changes
+        # "Median (Q1 – Q3)" to "Median (IQR)" for journal themes.
+        # Otherwise, gtsummary::add_overall() finds different row labels in the
+        # existing and newly calculated overall tables and stops with an error.
+        # Also run it before pipeAddCi() so the overall column receives CIs.
+        table <- pipeAddOverall(
+          table,
+          hasGroupVar = hasGroupVar,
+          options = self$options
+        )
 
-      # IQR label patch -----------------------------------------------------
-      if (themeStrings$iqrJournals) {
-        table <- gtsummary::modify_table_body(table, function(tbl) {
-          tbl$label <- gsub("Q1 \U2013 Q3", "IQR", tbl$label)
-          tbl
-        })
-      }
+        # IQR label patch ---------------------------------------------------
+        if (themeStrings$iqrJournals) {
+          table <- gtsummary::modify_table_body(table, function(tbl) {
+            tbl$label <- gsub("Q1 \U2013 Q3", "IQR", tbl$label)
+            tbl
+          })
+        }
 
-      # Pipeline ------------------------------------------------------------
-      varsDichot <- names(typeArguments$dichotValue)
+        # Pipeline ----------------------------------------------------------
+        varsDichot <- names(typeArguments$dichotValue)
 
-      table <- pipeAddDifference(
-        table,
-        varsCont = varsCont,
-        varsDichot = varsDichot,
-        hasGroupVar = hasGroupVar,
-        options = self$options,
-        collector = collector
-      )
+        table <- pipeAddDifference(
+          table,
+          varsCont = varsCont,
+          varsDichot = varsDichot,
+          hasGroupVar = hasGroupVar,
+          options = self$options
+        )
 
-      table <- pipeCiMergeDiff(
-        table,
-        hasGroupVar = hasGroupVar,
-        options = self$options
-      )
+        table <- pipeCiMergeDiff(
+          table,
+          hasGroupVar = hasGroupVar,
+          options = self$options
+        )
 
-      table <- pipeAddP(
-        table,
-        varsCont = varsCont,
-        varsCat = varsCat,
-        hasGroupVar = hasGroupVar,
-        options = self$options,
-        collector = collector
-      )
+        table <- pipeAddP(
+          table,
+          varsCont = varsCont,
+          varsCat = varsCat,
+          hasGroupVar = hasGroupVar,
+          options = self$options
+        )
 
-      hasPvalue <- hasGroupVar &&
-        (self$options$addPvalue || self$options$addDifference)
+        hasPvalue <- hasGroupVar &&
+          (self$options$addPvalue || self$options$addDifference)
 
-      table <- pipeAddQ(
-        table,
-        hasPvalue = hasPvalue,
-        options = self$options,
-        collector = collector
-      )
+        table <- pipeAddQ(
+          table,
+          hasPvalue = hasPvalue,
+          options = self$options
+        )
 
-      table <- pipeAddCi(
-        table,
-        varsCont = varsCont,
-        varsCat = varsCat,
-        options = self$options,
-        themeStrings = themeStrings,
-        collector = collector
-      )
+        table <- pipeAddCi(
+          table,
+          varsCont = varsCont,
+          varsCat = varsCat,
+          options = self$options,
+          themeStrings = themeStrings
+        )
 
-      table <- pipeAddN(table, options = self$options, collector = collector)
+        table <- pipeAddN(table, options = self$options)
 
-      # Text formatting -----------------------------------------------------
-      table <- applyTextFormatting(
-        table,
-        hasPvalue = hasPvalue,
-        options = self$options
-      )
+        # Text formatting ---------------------------------------------------
+        table <- applyTextFormatting(
+          table,
+          hasPvalue = hasPvalue,
+          options = self$options
+        )
 
-      # Render and export ---------------------------------------------------
-      renderHtml(table, self$results$tbl)
+        # Render and export -------------------------------------------------
+        renderHtml(table, self$results$tbl)
 
-      exportDocx(table, self$options, "Summary Table.docx")
-
-      # Notices -------------------------------------------------------------
-      displayNotices(collector, self$options, self$results)
+        exportDocx(table, self$options, "Summary Table.docx")
+      })
     }
   )
 )

@@ -91,10 +91,18 @@ describe("Survival Table", {
     )
     # Upstream cards/survival notice wording can change across package
     # versions; assert only what SummaryTables owns.
-    expect_match(noticeResult[["runMsg"]]$content, "occurred:", fixed = TRUE)
-    expect_match(noticeResult[["runMsg"]]$content, "Study Arm", fixed = TRUE)
+    expect_match(
+      noticeResult[["noticeInfo"]]$content,
+      "occurred:",
+      fixed = TRUE
+    )
+    expect_match(
+      noticeResult[["noticeInfo"]]$content,
+      "Study Arm",
+      fixed = TRUE
+    )
     expect_no_match(
-      noticeResult[["runMsg"]]$content,
+      noticeResult[["noticeInfo"]]$content,
       jmvcore::toB64("Study Arm"),
       fixed = TRUE
     )

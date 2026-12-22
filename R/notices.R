@@ -1,103 +1,144 @@
-#' Create a new collector environment
+#' Evaluate an Analysis Block with Notice Handling
 #'
-#' @return An environment with `warnings` and `messages` character vectors
+#' Called from `.run()` to evaluate `expr` while collecting warnings and
+#' messages, then insert them into `self$results` as jamovi notices.
+#'
+#' Errors are not caught and propagate normally to jamovi without inserting
+#' notices. Avoid `return()` inside `expr`, which exits `.run()` immediately
+#' and skips notice display.
+#'
+#' Register `on.exit()` cleanup above `withNotices()` so its attachment to
+#' `.run()` is explicit rather than appearing scoped to `withNotices()`.
+#' Early-return guards and silent setup that does not emit notices (such as
+#' `applyTheme()` and `buildB64Map()`) can also stay above `withNotices()`.
+#'
+#' @param self The jamovi `self` object.
+#' @param expr The `.run()` body expression to evaluate.
+#' @return `NULL` invisibly. Called for side effects.
 #' @noRd
-newCollector <- function() {
-  collector <- new.env(parent = emptyenv())
-  collector$warnings <- character()
-  collector$messages <- character()
-  collector
+withNotices <- function(self, expr) {
+  # 1. Evaluate expr and collect warnings and messages
+  collected <- collectNotices(expr)
+
+  # 2. Insert collected notices into self$results
+  insertNotices(self$results, collected$notices)
+
+  invisible(NULL)
 }
 
-#' Execute an expression, capturing warnings and messages
+
+#' Evaluate an Expression While Collecting Warnings and Messages
 #'
-#' Warnings are collected for display as WARNING notices. Messages are collected
-#' for display as INFO notices (cards re-emits stat test warnings as messages
-#' via cli_inform).
+#' Warnings are collected as `WARNING` notices and messages as `INFO` notices
+#' (`cards` re-emits statistical test warnings as messages via `cli_inform()`).
+#' Collected conditions are muffled so they do not propagate to enclosing
+#' handlers. Known noise patterns (Rtools builder path warnings,
+#' `packageStartupMessage`, and blank/whitespace-only strings) are filtered out,
+#' and duplicates are removed.
 #'
-#' Known noise patterns (e.g., Rtools path warnings, theme confirmations) are
-#' filtered out.
+#' Avoid `return()` inside `expr`, which exits the caller immediately and skips
+#' returning the collected notices.
 #'
-#' @param expr The expression to evaluate
-#' @param collector An environment created by newCollector()
-#' @return The evaluated result of `expr` (e.g., the generated `gtsummary` table
-#'   or statistical object). The `collector` environment is modified in-place
-#'   with intercepted strings.
+#' @param expr The expression to evaluate.
+#' @return A list with `value` (the evaluated result of `expr`) and `notices`
+#'   (a list with `warnings` and `messages` character vectors, or `NULL` when
+#'   no warnings or messages were collected).
 #' @noRd
-runSafe <- function(expr, collector) {
-  withCallingHandlers(
+collectNotices <- function(expr) {
+  warnings <- character()
+  messages <- character()
+
+  # 1. Intercept and muffle warnings and messages while letting errors propagate
+  value <- withCallingHandlers(
     expr,
     warning = function(w) {
-      msg <- conditionMessage(w)
-      msg <- gsub("were returned during :", "occurred:", msg, fixed = TRUE)
-      if (!grepl("C:/Rtools/home/builder", msg, fixed = TRUE)) {
-        collector$warnings <- c(collector$warnings, trimws(msg))
+      msg <- gsub(
+        "were returned during :",
+        "occurred:",
+        conditionMessage(w),
+        fixed = TRUE
+      )
+      msg <- trimws(msg)
+      if (nzchar(msg) && !grepl("C:/Rtools/home/builder", msg, fixed = TRUE)) {
+        warnings <<- c(warnings, msg)
       }
       invokeRestart("muffleWarning")
     },
     message = function(m) {
-      msg <- conditionMessage(m)
-      msg <- gsub("were returned during :", "occurred:", msg, fixed = TRUE)
       # Package startup output is dependency-loading noise,
       # not analysis feedback.
       if (!inherits(m, "packageStartupMessage")) {
-        collector$messages <- c(collector$messages, trimws(msg))
+        msg <- gsub(
+          "were returned during :",
+          "occurred:",
+          conditionMessage(m),
+          fixed = TRUE
+        )
+        msg <- trimws(msg)
+        if (nzchar(msg)) {
+          messages <<- c(messages, msg)
+        }
       }
       invokeRestart("muffleMessage")
     }
   )
+
+  # 2. Remove duplicate warnings and messages
+  warnings <- unique(warnings)
+  messages <- unique(messages)
+
+  notices <- if (length(warnings) > 0 || length(messages) > 0) {
+    list(warnings = warnings, messages = messages)
+  }
+
+  list(value = value, notices = notices)
 }
 
-#' Display Notices
-#'
-#' Converts collected warnings and messages into jmvcore::Notice objects and
-#' inserts them into results.
-#'
-#' Messages are displayed as INFO notices — they come from cards/gtsummary
-#' re-emitting statistical test warnings (e.g., "cannot compute exact p-value
-#' with ties") via cli_inform().
-#'
-#' When `b64Map` is supplied, any B64-encoded variable names in the text
-#' are decoded back to their original human-readable names before display.
-#'
-#' @param collector Environment with `$warnings` and `$messages` vectors
-#' @param options jamovi options for Notice creation
-#' @param results jamovi results group to insert Notices into
-#' @param b64Map Optional named character vector from `buildB64Map()`.
-#'   When provided, B64 tokens in notice text are replaced with originals.
-#' @noRd
-displayNotices <- function(collector, options, results, b64Map = NULL) {
-  # Messages (INFO) — stat test feedback from cards
-  if (length(collector$messages) > 0) {
-    msgs <- collector$messages
-    if (length(b64Map) > 0) {
-      msgs <- decodeB64(msgs, b64Map)
-    }
-    msgContent <- paste(msgs, collapse = "\n\n")
 
-    msgNotice <- jmvcore::Notice$new(
-      options = options,
-      name = "runMsg",
+#' Insert Warning and Info Notice Elements into a Jamovi Result Container
+#'
+#' Inserts `WARNING` and `INFO` notices at the top of `container`, placing
+#' warnings above info notices. Deduplicates `notices$warnings` and
+#' `notices$messages` on its own so insertion never emits duplicate notices,
+#' independent of `collectNotices()`.
+#'
+#' @param container A jamovi `Group` (typically `self$results`).
+#' @param notices A list with `warnings` and `messages` character vectors, or
+#'   `NULL`.
+#' @return `NULL` invisibly. Called for side effects.
+#' @noRd
+insertNotices <- function(container, notices) {
+  # 1. Remove duplicate warnings and messages
+  warnings <- unique(notices$warnings)
+  messages <- unique(notices$messages)
+
+  if (length(warnings) == 0 && length(messages) == 0) {
+    return(invisible(NULL))
+  }
+
+  # 2. Insert INFO first, then WARNING at index 1 so WARNING sits above INFO.
+  #    Every jmvcore Group exposes self$options via container$options.
+  #    Always call setContent() rather than Notice$new(content = ...) so
+  #    jmvcore marks the notice as non-stale (private$.stale <- FALSE).
+  if (length(messages) > 0) {
+    infoNotice <- jmvcore::Notice$new(
+      options = container$options,
+      name = "noticeInfo",
       type = jmvcore::NoticeType$INFO
     )
-    msgNotice$setContent(msgContent)
-    results$insert(1, msgNotice)
+    infoNotice$setContent(paste(messages, collapse = "\n\n"))
+    container$insert(1, infoNotice)
   }
 
-  # Warnings (WARNING) — direct R warnings
-  if (length(collector$warnings) > 0) {
-    warns <- collector$warnings
-    if (length(b64Map) > 0) {
-      warns <- decodeB64(warns, b64Map)
-    }
-    warnContent <- paste(warns, collapse = "\n\n")
-
-    warnNotice <- jmvcore::Notice$new(
-      options = options,
-      name = "runWarn",
+  if (length(warnings) > 0) {
+    warningNotice <- jmvcore::Notice$new(
+      options = container$options,
+      name = "noticeWarning",
       type = jmvcore::NoticeType$WARNING
     )
-    warnNotice$setContent(warnContent)
-    results$insert(1, warnNotice)
+    warningNotice$setContent(paste(warnings, collapse = "\n\n"))
+    container$insert(1, warningNotice)
   }
+
+  invisible(NULL)
 }

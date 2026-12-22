@@ -41,20 +41,18 @@ tblUniRegLinearClass <- R6::R6Class(
       # B64 encoding map ----------------------------------------------------
       b64Map <- buildB64Map(names(self$data))
 
-      tryCatch(
-        {
-          # Collector ----------------------------------------------------------
-          collector <- newCollector()
+      # Theme ---------------------------------------------------------------
+      on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
+      applyTheme(
+        journalOption = self$options$journal,
+        languageOption = self$options$language,
+        compactOption = self$options$compact
+      )
 
-          # Theme --------------------------------------------------------------
-          on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
-          applyTheme(
-            journalOption = self$options$journal,
-            languageOption = self$options$language,
-            compactOption = self$options$compact
-          )
-
-          # Data prep ----------------------------------------------------------
+      withNotices(
+        self,
+        decodeB64Conditions(b64Map, {
+          # Data prep -------------------------------------------------------
           data <- self$data
           data[[dep]] <- jmvcore::toNumeric(data[[dep]])
           data[covs] <- lapply(data[covs], jmvcore::toNumeric)
@@ -64,7 +62,7 @@ tblUniRegLinearClass <- R6::R6Class(
           data <- encodeB64(data)
           depB64 <- jmvcore::toB64(dep)
 
-          # Regression table ---------------------------------------------------
+          # Regression table ----------------------------------------------
           method <- if (self$options$standardize) lmStd else stats::lm
           # The UI supplies varOrder. R calls without it list covariates first,
           # then factors, preserving each selection's order.
@@ -73,67 +71,44 @@ tblUniRegLinearClass <- R6::R6Class(
             varOrder <- c(covs, factors)
           }
 
-          table <- runSafe(
-            buildUniRegTable(
-              data = data,
-              y = depB64,
-              include = jmvcore::toB64(varOrder),
-              method = method,
-              options = self$options
-            ),
-            collector
-          )
-
-          # Change header ------------------------------------------------------
-          table <- pipeOverrideEstimateHeader(table, self$options)
-
-          # Pipeline -----------------------------------------------------------
-          table <- pipeAddGlobalP(
-            table,
-            options = self$options,
-            collector = collector
-          )
-
-          table <- pipeAddQ(
-            table,
-            hasPvalue = TRUE,
-            options = self$options,
-            collector = collector
-          )
-
-          table <- pipeAddNReg(
-            table,
-            options = self$options,
-            collector = collector
-          )
-
-          table <- pipeAddSignificanceStars(
-            table,
-            options = self$options,
-            collector = collector
-          )
-
-          table <- pipeCiMergeReg(
-            table,
+          table <- buildUniRegTable(
+            data = data,
+            y = depB64,
+            include = jmvcore::toB64(varOrder),
+            method = method,
             options = self$options
           )
 
-          # Text formatting ----------------------------------------------------
+          # Change header -------------------------------------------------
+          table <- pipeOverrideEstimateHeader(table, self$options)
+
+          # Pipeline ------------------------------------------------------
+          table <- pipeAddGlobalP(table, options = self$options)
+
+          table <- pipeAddQ(table, hasPvalue = TRUE, options = self$options)
+
+          table <- pipeAddNReg(table, options = self$options)
+
+          table <- pipeAddSignificanceStars(table, options = self$options)
+
+          table <- pipeCiMergeReg(table, options = self$options)
+
+          # Text formatting -----------------------------------------------
           table <- applyTextFormatting(
             table,
             hasPvalue = TRUE,
             options = self$options
           )
 
-          # Render and export --------------------------------------------------
+          # Render and export ---------------------------------------------
           renderHtml(table, self$results$tbl)
 
-          exportDocx(table, self$options, "Univariable Linear Regression.docx")
-
-          # Notices ------------------------------------------------------------
-          displayNotices(collector, self$options, self$results, b64Map)
-        },
-        error = function(e) decodeB64Error(e, b64Map)
+          exportDocx(
+            table,
+            self$options,
+            "Univariable Linear Regression.docx"
+          )
+        })
       )
     }
   )

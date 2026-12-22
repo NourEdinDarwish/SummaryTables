@@ -188,10 +188,9 @@ buildSurvfitHeader <- function(
 #' @param table A gtsummary tbl_survfit table
 #' @param strata Character vector of original strata variable names
 #' @param options Jamovi options object
-#' @param collector Collector environment from newCollector()
 #' @return The table with p-values added (or unchanged)
 #' @noRd
-pipeAddPSurvfit <- function(table, strata, options, collector) {
+pipeAddPSurvfit <- function(table, strata, options) {
   if (!options$addPvalue || length(strata) == 0) {
     return(table)
   }
@@ -226,5 +225,5 @@ pipeAddPSurvfit <- function(table, strata, options, collector) {
     )
   }
 
-  runSafe(do.call(gtsummary::add_p, addPArgs), collector)
+  do.call(gtsummary::add_p, addPArgs)
 }

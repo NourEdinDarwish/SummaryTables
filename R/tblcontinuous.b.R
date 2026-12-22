@@ -36,9 +36,6 @@ tblContinuousClass <- R6::R6Class(
         return()
       }
 
-      # Collector -----------------------------------------------------------
-      collector <- newCollector()
-
       # Theme ---------------------------------------------------------------
       on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
       applyTheme(
@@ -48,85 +45,78 @@ tblContinuousClass <- R6::R6Class(
       )
       themeStrings <- getThemeStrings(self$options$journal)
 
-      # Data prep -----------------------------------------------------------
-      data <- self$data
+      withNotices(self, {
+        # Data prep ---------------------------------------------------------
+        data <- self$data
 
-      groupVar <- self$options$groupVar
-      hasGroupVar <- !is.null(groupVar)
+        groupVar <- self$options$groupVar
+        hasGroupVar <- !is.null(groupVar)
 
-      data[[contVar]] <- jmvcore::toNumeric(data[[contVar]])
-      data[varsCat] <- lapply(data[varsCat], asFactor)
+        data[[contVar]] <- jmvcore::toNumeric(data[[contVar]])
+        data[varsCat] <- lapply(data[varsCat], asFactor)
 
-      if (hasGroupVar) {
-        data[[groupVar]] <- asFactor(data[[groupVar]])
-      }
+        if (hasGroupVar) {
+          data[[groupVar]] <- asFactor(data[[groupVar]])
+        }
 
-      data <- sortByFreq(
-        data = data,
-        varsCat = varsCat,
-        options = self$options
-      )
+        data <- sortByFreq(
+          data = data,
+          varsCat = varsCat,
+          options = self$options
+        )
 
-      # Build arguments -----------------------------------------------------
-      statisticArguments <- buildStatArgsCont(
-        varsCat = varsCat,
-        options = self$options,
-        themeStrings = themeStrings
-      )
+        # Build arguments ---------------------------------------------------
+        statisticArguments <- buildStatArgsCont(
+          varsCat = varsCat,
+          options = self$options,
+          themeStrings = themeStrings
+        )
 
-      digitsArgument <- buildDigitsArgsCont(options = self$options)
+        digitsArgument <- buildDigitsArgsCont(options = self$options)
 
-      # Core table ----------------------------------------------------------
-      table <- runSafe(
-        gtsummary::tbl_continuous(
+        # Core table --------------------------------------------------------
+        table <- gtsummary::tbl_continuous(
           data = data,
           variable = contVar,
           include = varsCat,
           by = groupVar,
           statistic = statisticArguments,
           digits = digitsArgument
-        ),
-        collector
-      )
+        )
 
-      # Pipeline ------------------------------------------------------------
-      table <- pipeAddPCont(
-        table,
-        hasGroupVar = hasGroupVar,
-        options = self$options,
-        collector = collector
-      )
+        # Pipeline ----------------------------------------------------------
+        table <- pipeAddPCont(
+          table,
+          hasGroupVar = hasGroupVar,
+          options = self$options
+        )
 
-      hasPvalue <- self$options$addPvalue
+        hasPvalue <- self$options$addPvalue
 
-      table <- pipeAddQ(
-        table,
-        hasPvalue = hasPvalue,
-        options = self$options,
-        collector = collector
-      )
+        table <- pipeAddQ(
+          table,
+          hasPvalue = hasPvalue,
+          options = self$options
+        )
 
-      table <- pipeAddOverall(
-        table,
-        hasGroupVar = hasGroupVar,
-        options = self$options,
-        collector = collector
-      )
+        table <- pipeAddOverall(
+          table,
+          hasGroupVar = hasGroupVar,
+          options = self$options
+        )
 
-      # Text formatting -----------------------------------------------------
-      table <- applyTextFormatting(
-        table,
-        hasPvalue = hasPvalue,
-        options = self$options
-      )
+        # Text formatting ---------------------------------------------------
+        table <- applyTextFormatting(
+          table,
+          hasPvalue = hasPvalue,
+          options = self$options
+        )
 
-      # Render and export ---------------------------------------------------
-      renderHtml(table, self$results$tbl)
+        # Render and export -------------------------------------------------
+        renderHtml(table, self$results$tbl)
 
-      exportDocx(table, self$options, "Continuous Table.docx")
-
-      # Notices -------------------------------------------------------------
-      displayNotices(collector, self$options, self$results)
+        exportDocx(table, self$options, "Continuous Table.docx")
+      })
     }
   )
 )

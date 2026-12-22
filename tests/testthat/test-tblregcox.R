@@ -49,6 +49,6 @@ describe("Multivariable Cox Regression", {
       addStars = TRUE,
       starsShowSe = TRUE
     )
-    expect_snapshot(cat(result[["runWarn"]]$content))
+    expect_snapshot(cat(result[["noticeWarning"]]$content))
   })
 })

@@ -51,20 +51,18 @@ tblUniRegCoxClass <- R6::R6Class(
       # B64 encoding map ----------------------------------------------------
       b64Map <- buildB64Map(names(self$data))
 
-      tryCatch(
-        {
-          # Collector ----------------------------------------------------------
-          collector <- newCollector()
+      # Theme ---------------------------------------------------------------
+      on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
+      applyTheme(
+        journalOption = self$options$journal,
+        languageOption = self$options$language,
+        compactOption = self$options$compact
+      )
 
-          # Theme --------------------------------------------------------------
-          on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
-          applyTheme(
-            journalOption = self$options$journal,
-            languageOption = self$options$language,
-            compactOption = self$options$compact
-          )
-
-          # Data prep ----------------------------------------------------------
+      withNotices(
+        self,
+        decodeB64Conditions(b64Map, {
+          # Data prep -------------------------------------------------------
           data <- self$data
 
           # Convert event variable to 0/1 numeric
@@ -88,7 +86,7 @@ tblUniRegCoxClass <- R6::R6Class(
           elapsedB64 <- jmvcore::toB64(elapsed)
           eventB64 <- jmvcore::toB64(event)
 
-          # Regression table ---------------------------------------------------
+          # Regression table ----------------------------------------------
           survY <- str2lang(sprintf(
             "survival::Surv(%s, %s)",
             elapsedB64,
@@ -102,71 +100,43 @@ tblUniRegCoxClass <- R6::R6Class(
             varOrder <- c(covs, factors)
           }
 
-          table <- runSafe(
-            buildUniRegTable(
-              data = data,
-              y = survY,
-              include = jmvcore::toB64(varOrder),
-              method = survival::coxph,
-              options = self$options
-            ),
-            collector
+          table <- buildUniRegTable(
+            data = data,
+            y = survY,
+            include = jmvcore::toB64(varOrder),
+            method = survival::coxph,
+            options = self$options
           )
 
-          # Pipeline -----------------------------------------------------------
-          table <- pipeAddGlobalP(
-            table,
-            options = self$options,
-            collector = collector
-          )
+          # Pipeline ------------------------------------------------------
+          table <- pipeAddGlobalP(table, options = self$options)
 
-          table <- pipeAddQ(
-            table,
-            hasPvalue = TRUE,
-            options = self$options,
-            collector = collector
-          )
+          table <- pipeAddQ(table, hasPvalue = TRUE, options = self$options)
 
-          table <- pipeAddNReg(
-            table,
-            options = self$options,
-            collector = collector
-          )
+          table <- pipeAddNReg(table, options = self$options)
 
-          table <- pipeAddNEvent(
-            table,
-            options = self$options,
-            collector = collector
-          )
+          table <- pipeAddNEvent(table, options = self$options)
 
           table <- pipeAddSignificanceStars(
             table,
             options = self$options,
-            collector = collector,
             ratioName = "hazard"
           )
 
-          table <- pipeCiMergeReg(
-            table,
-            options = self$options
-          )
+          table <- pipeCiMergeReg(table, options = self$options)
 
-          # Text formatting ----------------------------------------------------
+          # Text formatting -----------------------------------------------
           table <- applyTextFormatting(
             table,
             hasPvalue = TRUE,
             options = self$options
           )
 
-          # Render and export --------------------------------------------------
+          # Render and export ---------------------------------------------
           renderHtml(table, self$results$tbl)
 
           exportDocx(table, self$options, "Univariable Cox Regression.docx")
-
-          # Notices ------------------------------------------------------------
-          displayNotices(collector, self$options, self$results, b64Map)
-        },
-        error = function(e) decodeB64Error(e, b64Map)
+        })
       )
     }
   )

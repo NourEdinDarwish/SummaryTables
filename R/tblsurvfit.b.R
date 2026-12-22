@@ -37,20 +37,18 @@ tblSurvfitClass <- R6::R6Class(
       strata <- self$options$strata
       b64Map <- buildB64Map(names(self$data))
 
-      tryCatch(
-        {
-          # Collector ----------------------------------------------------------
-          collector <- newCollector()
+      # Theme ---------------------------------------------------------------
+      on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
+      applyTheme(
+        journalOption = self$options$journal,
+        languageOption = self$options$language,
+        compactOption = self$options$compact
+      )
 
-          # Theme --------------------------------------------------------------
-          on.exit(gtsummary::reset_gtsummary_theme(), add = TRUE)
-          applyTheme(
-            journalOption = self$options$journal,
-            languageOption = self$options$language,
-            compactOption = self$options$compact
-          )
-
-          # Data prep ----------------------------------------------------------
+      withNotices(
+        self,
+        decodeB64Conditions(b64Map, {
+          # Data prep -------------------------------------------------------
           data <- self$data
 
           if (is.numeric(data[[event]])) {
@@ -77,7 +75,7 @@ tblSurvfitClass <- R6::R6Class(
             character(0)
           }
 
-          # Parse times / probs ------------------------------------------------
+          # Parse times / probs -------------------------------------------
           if (self$options$statistic == "times") {
             timesVec <- parseCommaNumeric(self$options$times)
             probsVec <- NULL
@@ -86,21 +84,18 @@ tblSurvfitClass <- R6::R6Class(
             timesVec <- NULL
           }
 
-          # Build survfit objects ----------------------------------------------
+          # Build survfit objects -----------------------------------------
           confInt <- self$options$confLevel / 100
 
-          fits <- runSafe(
-            buildSurvfitList(
-              data = data,
-              elapsedB64 = elapsedB64,
-              eventB64 = eventB64,
-              strataB64 = strataB64,
-              confInt = confInt
-            ),
-            collector
+          fits <- buildSurvfitList(
+            data = data,
+            elapsedB64 = elapsedB64,
+            eventB64 = eventB64,
+            strataB64 = strataB64,
+            confInt = confInt
           )
 
-          # Build arguments ----------------------------------------------------
+          # Build arguments -----------------------------------------------
           estimateFun <- NULL
 
           # Rounding Numbers
@@ -149,48 +144,38 @@ tblSurvfitClass <- R6::R6Class(
           )
           tblArgs$label_header <- headers$labelHeader
 
-          # Core table ---------------------------------------------------------
-          table <- runSafe(
-            do.call(gtsummary::tbl_survfit, tblArgs),
-            collector
-          )
+          # Core table ----------------------------------------------------
+          table <- do.call(gtsummary::tbl_survfit, tblArgs)
 
           # Spanning header for multiple time points
           if (!is.null(headers$spanningHeader)) {
-            table <- runSafe(
-              gtsummary::modify_spanning_header(
-                table,
-                gtsummary::all_stat_cols() ~ headers$spanningHeader
-              ),
-              collector
+            table <- gtsummary::modify_spanning_header(
+              table,
+              gtsummary::all_stat_cols() ~ headers$spanningHeader
             )
           }
 
           # Add translated CI abbreviation to table footer (source note)
           # We use modify_abbreviation so it matches gtsummary's native
           # translation behavior
-          table <- runSafe(
-            gtsummary::modify_abbreviation(
-              table,
-              gtsummary:::translate_string("CI = Confidence Interval")
-            ),
-            collector
+          table <- gtsummary::modify_abbreviation(
+            table,
+            gtsummary:::translate_string("CI = Confidence Interval")
           )
 
-          # Pipeline -----------------------------------------------------------
+          # Pipeline ------------------------------------------------------
           if (self$options$addN) {
-            table <- runSafe(gtsummary::add_n(table), collector)
+            table <- gtsummary::add_n(table)
           }
 
           if (self$options$addNEvent) {
-            table <- runSafe(gtsummary::add_nevent(table), collector)
+            table <- gtsummary::add_nevent(table)
           }
 
           table <- pipeAddPSurvfit(
             table,
             strata = strataB64,
-            options = self$options,
-            collector = collector
+            options = self$options
           )
 
           hasPvalue <- self$options$addPvalue && length(strata) > 0
@@ -198,26 +183,21 @@ tblSurvfitClass <- R6::R6Class(
           table <- pipeAddQ(
             table,
             hasPvalue = hasPvalue,
-            options = self$options,
-            collector = collector
+            options = self$options
           )
 
-          # Text formatting ----------------------------------------------------
+          # Text formatting -----------------------------------------------
           table <- applyTextFormatting(
             table,
             hasPvalue = hasPvalue,
             options = self$options
           )
 
-          # Render and export --------------------------------------------------
+          # Render and export ---------------------------------------------
           renderHtml(table, self$results$tbl)
 
           exportDocx(table, self$options, "Survival Table.docx")
-
-          # Notices ------------------------------------------------------------
-          displayNotices(collector, self$options, self$results, b64Map)
-        },
-        error = function(e) decodeB64Error(e, b64Map)
+        })
       )
     }
   )

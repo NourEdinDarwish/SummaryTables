@@ -1,7 +1,7 @@
 # Multivariable Logistic Regression / warns about standard errors displayed alongside odds ratios
 
     Code
-      cat(qjeResult[["runWarn"]]$content)
+      cat(qjeResult[["noticeWarning"]]$content)
     Output
       Standard errors (SE) correspond to the unexponentiated coefficients, not the displayed odds ratios.
 
