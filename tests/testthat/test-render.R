@@ -24,7 +24,7 @@ describe("HTML rendering", {
     tblCross(data = gtsummary::trial, row = "grade", col = "trt")
     expect_null(getOption("sass.cache"))
 
-    expect_length(list.files(userDir, all.files = TRUE, no.. = TRUE), 0L)
+    expect_length(list.files(userDir, all.files = TRUE, no.. = TRUE), 0)
     expect_identical(
       list.files(
         tempdir(),

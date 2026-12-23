@@ -50,7 +50,7 @@ describe("Survival Table", {
   it("estimates stratified median survival with counts and test overrides", {
     data <- gtsummary::trial
     # 1 = censored, 2 = event coding
-    data$death12 <- data$death + 1L
+    data$death12 <- data$death + 1
     result <- tblSurvfit(
       data = data,
       elapsed = "ttdeath",

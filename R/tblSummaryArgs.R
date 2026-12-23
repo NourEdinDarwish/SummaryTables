@@ -148,8 +148,8 @@ buildDigitsArgs <- function(options) {
   customPctDigits <- options$digitsCatPct != "auto"
 
   if (customContDigits && customPctDigits) {
-    dCont <- as.numeric(options$digitsCont)
-    dPct <- as.numeric(options$digitsCatPct)
+    dCont <- as.integer(options$digitsCont)
+    dPct <- as.integer(options$digitsCatPct)
     contStatNames <- c("mean", "sd", "median", "p25", "p75", "min", "max")
     contDigits <- stats::setNames(
       rep(list(dCont), length(contStatNames)),
@@ -162,12 +162,12 @@ buildDigitsArgs <- function(options) {
     )
   } else if (customContDigits) {
     list(
-      gtsummary::all_continuous() ~ as.numeric(options$digitsCont)
+      gtsummary::all_continuous() ~ as.integer(options$digitsCont)
     )
   } else if (customPctDigits) {
     # Used in the formulas below; codetools misses formula references.
     # nolint next: object_usage_linter.
-    d <- as.numeric(options$digitsCatPct)
+    d <- as.integer(options$digitsCatPct)
     list(
       gtsummary::all_continuous() ~ list(p_miss = d),
       gtsummary::all_categorical() ~ list(p = d, p_miss = d)

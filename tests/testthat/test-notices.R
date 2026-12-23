@@ -9,10 +9,10 @@ describe("collectNotices()", {
       message("The following warnings were returned during : test")
       message("   \n  ")
       packageStartupMessage("Loading dependency noise")
-      42L
+      42
     })
 
-    expect_identical(collected$value, 42L)
+    expect_identical(collected$value, 42)
     expect_identical(collected$notices$warnings, "Duplicate warning")
     expect_identical(
       collected$notices$messages,

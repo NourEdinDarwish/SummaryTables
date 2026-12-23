@@ -144,7 +144,7 @@ describe("saveDocx()", {
       no.. = TRUE
     )
 
-    expect_length(list.files(userDir, all.files = TRUE, no.. = TRUE), 0L)
+    expect_length(list.files(userDir, all.files = TRUE, no.. = TRUE), 0)
     expect_setequal(
       tempAfter,
       c(tempBefore, file.path(basename(exportDir), "table"))

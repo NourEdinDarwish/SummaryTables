@@ -72,7 +72,7 @@ tblLikertClass <- R6::R6Class(
         digitsArg <- if (self$options$digits == "auto") {
           NULL
         } else {
-          ~ list(p = as.numeric(self$options$digits))
+          ~ list(p = as.integer(self$options$digits))
         }
 
         # Build sort argument -----------------------------------------------

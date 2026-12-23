@@ -174,7 +174,7 @@ labelModelFrame <- function(model, b64Map) {
       innerExpression <- substr(columnName, 3, nchar(columnName) - 1)
       parts <- strsplit(innerExpression, "^", fixed = TRUE)[[1]]
       digits <- as.integer(strsplit(parts[2], "", fixed = TRUE)[[1]])
-      superscript <- paste0(superscriptDigits[digits + 1L], collapse = "")
+      superscript <- paste0(superscriptDigits[digits + 1], collapse = "")
       label <- paste0(b64Map[[parts[1]]], superscript)
     } else {
       next
