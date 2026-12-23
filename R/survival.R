@@ -33,15 +33,18 @@ validateEventNumeric <- function(data, event) {
 #' Parse a comma-separated string of numbers
 #'
 #' Splits a string by commas, trims whitespace, and converts to numeric.
-#' Non-numeric tokens (typos) are silently dropped.
+#' Non-numeric and non-finite tokens (typos, "Inf") are silently dropped.
 #'
 #' @param text Character string, e.g. "12, 24, 60"
 #' @return Numeric vector of valid, non-negative time points
 #' @noRd
 parseCommaNumeric <- function(text) {
-  tokens <- trimws(strsplit(text, ",")[[1]])
+  tokens <- trimws(strsplit(text, ",", fixed = TRUE)[[1]])
   values <- suppressWarnings(as.numeric(tokens))
-  values <- values[!is.na(values)]
+  # Use is.finite() rather than !is.na(): as.numeric() also parses text such as
+  # "Inf", "Infinity", or overflows (e.g. "1e999") into Inf/-Inf, so is.finite()
+  # drops NA, NaN, and +/-Inf in one check.
+  values <- values[is.finite(values)]
 
   if (length(values) == 0) {
     jmvcore::reject(
